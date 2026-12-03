@@ -55,6 +55,17 @@ minutes        = 5              # headline walk limit
 sensitivity    = [3, 10]        # extra walk limits
 snap_max_m     = 100            # flag points further than this from the network
 
+[network]
+# OSM highway values kept for walking; motorways, construction and proposed roads are left out
+highways = [
+    "trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link",
+    "tertiary", "tertiary_link", "unclassified", "residential", "living_street", "service",
+    "pedestrian", "footway", "path", "steps", "cycleway", "bridleway", "track", "road",
+]
+foot_no   = ["no", "use_sidepath"]          # foot=* values that remove a way
+access_no = ["no", "private"]               # access=* values that remove a way unless foot allows it
+foot_ok   = ["yes", "designated", "permissive"]
+
 [chargers]
 dedupe_m = 25                   # merge points closer than this
 max_kw   = 22                   # residential AC chargers only

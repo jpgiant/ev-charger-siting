@@ -35,6 +35,7 @@ Status: data ingest.
 | `evsite db info` | Show server and extension versions |
 | `evsite ingest` | Download sources and load `raw` and `ref` tables (steps: boundaries, census, dft, osm, ocm) |
 | `evsite ingest --only osm ocm` | Run selected steps; `--refresh` downloads again |
+| `evsite network` | Build the walking graph (`net.edges`, `net.nodes`), label components, snap OA centroids |
 | `evsite config` | Print resolved settings |
 
 ## Layout

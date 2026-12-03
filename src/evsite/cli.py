@@ -7,7 +7,7 @@ import sys
 
 import psycopg
 
-from evsite import db, ingest, ons
+from evsite import db, ingest, network, ons
 from evsite.config import load_dotenv, load_settings
 from evsite.http import session
 
@@ -51,6 +51,22 @@ def cmd_ingest(args, settings) -> int:
     return 0
 
 
+def cmd_network(args, settings) -> int:
+    try:
+        s = network.build(settings, db.engine(settings.db))
+    except psycopg.OperationalError as e:
+        print(f"cannot connect to PostgreSQL: {e}".strip(), file=sys.stderr)
+        return 1
+    except FileNotFoundError as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(f"network: {s['edges']:,} edges, {s['nodes']:,} nodes, {s['km']:,} km")
+    print(f"components: {s['components']:,}; largest holds {s['main_pct']}% of nodes")
+    print(f"OA centroids snapped: {s['oa_snapped']:,}, median {s['snap_median_m']} m, "
+          f"{s['snap_far']:,} over {settings.access.snap_max_m:g} m")
+    return 0
+
+
 def cmd_ons(args, settings) -> int:
     o = settings.sources.ons
     items = ons.search_items(session(settings.sources.user_agent), o.portal, o.orgid, " ".join(args.words))
@@ -84,6 +100,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_in.add_argument("--refresh", action="store_true", help="download again even when cached")
     p_in.set_defaults(func=cmd_ingest)
+
+    sub.add_parser("network", help="build the walking graph from the OSM extract").set_defaults(
+        func=cmd_network
+    )
 
     p_ons = sub.add_parser("ons", help="search ONS Open Geography layers by title words")
     p_ons.add_argument("words", nargs="+", help="search words")

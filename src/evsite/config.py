@@ -108,11 +108,19 @@ class Site(BaseModel):
     url: str
 
 
+class Network(BaseModel):
+    highways: list[str]
+    foot_no: list[str] = ["no", "use_sidepath"]
+    access_no: list[str] = ["no", "private"]
+    foot_ok: list[str] = ["yes", "designated", "permissive"]
+
+
 class Settings(BaseModel):
     db: Db
     area: Area
     sources: Sources
     access: Access
+    network: Network
     chargers: Chargers
     candidates: Candidates
     optimise: Optimise
