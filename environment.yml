@@ -1,0 +1,22 @@
+name: evsite
+channels: [conda-forge]
+dependencies:
+  - python=3.12
+  - geopandas
+  - shapely>=2.1
+  - pyogrio
+  - pyarrow
+  - duckdb
+  - psycopg
+  - sqlalchemy>=2
+  - geoalchemy2
+  - pulp
+  - prefect
+  - pydantic>=2
+  - requests
+  - boto3
+  - pytest
+  - ruff
+  - pip
+# PostgreSQL, PostGIS and pgRouting run as a Windows install (EDB + PostGIS bundle):
+# conda-forge has no win-64 pgRouting build.

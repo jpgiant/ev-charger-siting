@@ -1,0 +1,40 @@
+# Pipeline settings
+
+[db]
+# Password comes from PGPASSWORD (environment or .env). PG* variables override these values.
+host     = "localhost"
+port     = 5433           # local install (PostgreSQL 18)
+user     = "postgres"
+database = "evsite"
+
+[area]
+name          = "Greater London"
+crs           = 27700           # British National Grid, metres
+pilot_borough = "E09000019"     # Islington, used before full-London runs
+
+[access]
+walk_speed_mps = 1.33           # about 4.8 km/h
+minutes        = 5              # headline walk limit
+sensitivity    = [3, 10]        # extra walk limits
+snap_max_m     = 100            # flag points further than this from the network
+
+[chargers]
+dedupe_m = 25                   # merge points closer than this
+max_kw   = 22                   # residential AC chargers only
+
+[candidates]
+street_spacing_m = 100
+kinds = ["street", "car_park", "retail", "civic"]
+
+[optimise]
+n_sites = 100
+solver  = "CBC"
+
+[r2]
+# Keys come from R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
+bucket     = "eo-portfolio"
+prefix     = "evsite"
+public_url = "https://pub-8482edc687634c34b8d7dcae8683aef2.r2.dev"
+
+[site]
+url = "https://londonevaccess.pages.dev"

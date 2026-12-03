@@ -1,0 +1,54 @@
+# EV Charger Siting: London
+
+Where should London add its next public EV chargers? This project measures walking access from homes
+without off-street parking to public chargers, ranks the gaps, and picks new sites that cover the most
+unmet demand. Built on PostGIS and pgRouting, with a QGIS plugin and a static web map.
+
+Status: M0 (repo, environment, database setup).
+
+## Setup (Windows)
+
+1. PostgreSQL + PostGIS + pgRouting: EDB installer, then Stack Builder > Spatial Extensions >
+   PostGIS bundle (includes pgRouting). Tested with PostgreSQL 18.1, PostGIS 3.6.1, pgRouting 4.0.0
+   on port 5433 (set in config/settings.toml or PGPORT).
+2. Python environment (Miniforge Prompt):
+
+   ```
+   conda env create -f environment.yml
+   conda env config vars set PYTHONNOUSERSITE=1 -n evsite
+   conda activate evsite
+   pip install -e . --no-deps
+   ```
+
+3. Copy `.env.example` to `.env` and set `PGPASSWORD`.
+4. Create the database:
+
+   ```
+   evsite db init
+   ```
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `evsite db init` | Create database `evsite`, extensions postgis and pgrouting, schemas |
+| `evsite db info` | Show server and extension versions |
+| `evsite config` | Print resolved settings |
+
+## Layout
+
+```
+config/settings.toml   walk speed, walk limit, number of sites, R2
+sql/                   schema DDL and routing queries
+src/evsite/            package
+qgis_plugin/           QGIS Processing plugin (M6)
+qgis/                  styled project and atlas layout (M6)
+web/                   public map (M7)
+tests/                 pytest; `pytest -m db` runs tests against a live database
+```
+
+## Data credits
+
+Census 2021 (ONS, Nomis), DfT vehicle licensing statistics, ONS Open Geography boundaries,
+OpenStreetMap contributors (ODbL), Open Charge Map. All contain public sector information licensed
+under the Open Government Licence v3.0 where applicable.
