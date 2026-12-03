@@ -4,7 +4,7 @@ Where should London add its next public EV chargers? This project measures walki
 without off-street parking to public chargers, ranks the gaps, and picks new sites that cover the most
 unmet demand. Built on PostGIS and pgRouting, with a QGIS plugin and a static web map.
 
-Status: M0 (repo, environment, database setup).
+Status: data ingest.
 
 ## Setup (Windows)
 
@@ -33,6 +33,8 @@ Status: M0 (repo, environment, database setup).
 | --- | --- |
 | `evsite db init` | Create database `evsite`, extensions postgis and pgrouting, schemas |
 | `evsite db info` | Show server and extension versions |
+| `evsite ingest` | Download sources and load `raw` and `ref` tables (steps: boundaries, census, dft, osm, ocm) |
+| `evsite ingest --only osm ocm` | Run selected steps; `--refresh` downloads again |
 | `evsite config` | Print resolved settings |
 
 ## Layout

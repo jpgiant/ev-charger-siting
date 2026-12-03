@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONFIG_DIR = ROOT / "config"
 SQL_DIR = ROOT / "sql"
 DATA_DIR = ROOT / "data"
+RAW_DIR = DATA_DIR / "raw"
 
 
 class Db(BaseModel):
@@ -25,6 +26,32 @@ class Area(BaseModel):
     name: str
     crs: int
     pilot_borough: str
+    lad_prefix: str = "E09"
+    buffer_m: float = 1000
+
+
+class OnsLayer(BaseModel):
+    query: str
+    title: str
+    url: str = ""  # fixed FeatureServer URL; skips the search
+
+
+class Ons(BaseModel):
+    portal: str
+    orgid: str
+    layers: dict[str, OnsLayer]
+
+
+class Sources(BaseModel):
+    ons: Ons
+    nomis_base: str
+    census_tables: list[str]
+    dft_page: str
+    dft_table: str
+    dft_from: str
+    osm_pbf: str
+    ocm_api: str
+    user_agent: str = "evsite/0.1"
 
 
 class Access(BaseModel):
@@ -84,6 +111,7 @@ class Site(BaseModel):
 class Settings(BaseModel):
     db: Db
     area: Area
+    sources: Sources
     access: Access
     chargers: Chargers
     candidates: Candidates

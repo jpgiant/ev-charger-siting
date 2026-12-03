@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from urllib.parse import quote
 
 import psycopg
 from psycopg import sql
@@ -26,10 +27,18 @@ def conninfo(db: Db, database: str | None = None) -> dict:
 
 
 def sqlalchemy_url(db: Db) -> str:
-    """URL for geopandas/SQLAlchemy (psycopg 3 driver)."""
+    """URL for geopandas/SQLAlchemy (psycopg 3 driver); credentials are percent-encoded."""
     i = conninfo(db)
-    pw = f":{i['password']}" if "password" in i else ""
-    return f"postgresql+psycopg://{i['user']}{pw}@{i['host']}:{i['port']}/{i['dbname']}"
+    user = quote(i["user"], safe="")
+    pw = f":{quote(i['password'], safe='')}" if "password" in i else ""
+    return f"postgresql+psycopg://{user}{pw}@{i['host']}:{i['port']}/{i['dbname']}"
+
+
+def engine(db: Db):
+    """SQLAlchemy engine for pandas/geopandas writes."""
+    from sqlalchemy import create_engine
+
+    return create_engine(sqlalchemy_url(db))
 
 
 def connect(db: Db, database: str | None = None, autocommit: bool = False) -> psycopg.Connection:
@@ -54,6 +63,7 @@ def run_sql_file(con: psycopg.Connection, path: Path) -> None:
 def init(db: Db) -> dict:
     """Create database, extensions and schemas; return server and extension versions."""
     created = create_database(db)
+    # extensions and schemas are created inside the project database
     with connect(db) as con:
         run_sql_file(con, SQL_DIR / "00_init.sql")
         con.commit()

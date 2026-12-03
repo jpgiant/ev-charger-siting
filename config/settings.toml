@@ -11,6 +11,43 @@ database = "evsite"
 name          = "Greater London"
 crs           = 27700           # British National Grid, metres
 pilot_borough = "E09000019"     # Islington, used before full-London runs
+lad_prefix    = "E09"           # London borough codes
+buffer_m      = 1000            # chargers and POIs kept this far beyond the boundary
+
+[sources]
+nomis_base    = "https://www.nomisweb.co.uk/output/census/2021"
+census_tables = ["ts044", "ts045"]   # accommodation type, car or van availability
+dft_page      = "https://www.gov.uk/api/content/government/statistical-data-sets/vehicle-licensing-statistics-data-files"
+dft_table     = "df_VEH0145"         # licensed plug-in vehicles by LSOA
+dft_from      = "2019 Q1"
+osm_pbf       = "https://download.geofabrik.de/europe/united-kingdom/england/greater-london-latest.osm.pbf"
+ocm_api       = "https://api.openchargemap.io/v3/poi"   # key from OCM_API_KEY
+
+[sources.ons]
+# ONS Open Geography layers found through ArcGIS Online search; latest year/version wins.
+# A url (FeatureServer, or FeatureServer/<layer id>) skips the search.
+# The 2021 OA centroids are only on the newer ONS portal (alpha, separate ArcGIS org).
+portal = "https://www.arcgis.com/sharing/rest/search"
+orgid  = "ESMARspQHYMw9BZ9"
+
+[sources.ons.layers.lad]
+query = "Local Authority Districts Boundaries UK BGC"
+title = "^Local Authority Districts \\(\\w+ \\d{4}\\) Boundaries UK BGC"
+
+[sources.ons.layers.oa]
+query = "Output Areas December 2021 Boundaries EW BGC"
+title = "^Output Areas \\(December 2021\\) Boundaries EW BGC \\(V\\d+\\)"
+url   = "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/OA_2021_EW_BGC_V2_RUC/FeatureServer/0"
+
+[sources.ons.layers.lsoa]
+query = "Lower layer Super Output Areas December 2021 Boundaries EW BFE"
+title = "^Lower layer Super Output Areas \\(December 2021\\) Boundaries EW BFE \\(V\\d+\\)"
+url   = "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/LSOA_2021_EW_BFE_V10_RUC/FeatureServer/3"
+
+[sources.ons.layers.pwc]
+query = "2021 Output Area Population Weighted Centroid"
+title = "^2021 Output Area \\(Population Weighted Centroid\\)"
+url   = "https://services-eu1.arcgis.com/6BsumkdKnml1ntNV/arcgis/rest/services/2021_OA_Population_Weighted_Centroid/FeatureServer/0"
 
 [access]
 walk_speed_mps = 1.33           # about 4.8 km/h

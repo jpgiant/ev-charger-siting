@@ -13,3 +13,12 @@ CREATE TABLE IF NOT EXISTS results.run (
     params     jsonb NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS raw.source_log (
+    source       text NOT NULL,
+    url          text,
+    retrieved_at timestamptz NOT NULL DEFAULT now(),
+    rows         integer,
+    licence      text,
+    note         text
+);
