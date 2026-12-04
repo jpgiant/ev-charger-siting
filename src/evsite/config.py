@@ -99,6 +99,8 @@ class Candidates(BaseModel):
 class Optimise(BaseModel):
     n_sites: int
     solver: str = "CBC"
+    time_limit_s: float = 600
+    gap_rel: float = 0.001
 
 
 class R2(BaseModel):

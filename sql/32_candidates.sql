@@ -1,5 +1,7 @@
 -- Candidate sites: one street node per grid cell on residential-type streets,
 -- plus car parks, supermarkets and libraries; inside London, away from existing chargers.
+-- results.sites_map is rebuilt by `evsite optimise`
+DROP VIEW IF EXISTS results.sites_map;
 DROP TABLE IF EXISTS model.candidates;
 CREATE TABLE model.candidates AS
 WITH p AS (

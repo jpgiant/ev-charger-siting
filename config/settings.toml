@@ -78,8 +78,10 @@ car_park_min_m2       = 500     # mapped as an area: at least this size
 car_park_min_capacity = 20      # mapped as a point: at least this many spaces
 
 [optimise]
-n_sites = 100
-solver  = "CBC"
+n_sites      = 100
+solver       = "CBC"            # CBC or HiGHS
+time_limit_s = 600              # stop the solver after this many seconds
+gap_rel      = 0.001            # stop when within 0.1% of the best possible
 
 [r2]
 # Keys come from R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.

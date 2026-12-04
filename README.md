@@ -37,6 +37,9 @@ Status: data ingest.
 | `evsite ingest --only osm ocm` | Run selected steps; `--refresh` downloads again |
 | `evsite network` | Build the walking graph (`net.edges`, `net.nodes`), label components, snap OA centroids |
 | `evsite model` | Build `model.demand`, `model.chargers`, `model.candidates` (`--only demand supply candidates`) |
+| `evsite access` | Walk times OA to chargers and candidates (`model.oa_reach`), today's access (`results.oa_access`), candidate coverage (`model.coverage`) |
+| `evsite optimise` | Choose new sites (maximal covering, PuLP + CBC) and a greedy baseline; `--minutes 3`, `--sites 50` for other runs. Writes `results.run`, `results.sites`, `results.oa_gain`, view `results.sites_map` |
+| `evsite curve` | Coverage at several site counts (default 100, 250, 500, 1000, 2000), optimiser vs greedy; `--sites 100 500`, `--minutes 3`. Writes `results.curve` |
 | `evsite config` | Print resolved settings |
 
 ## Layout
