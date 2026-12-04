@@ -71,8 +71,11 @@ dedupe_m = 25                   # merge points closer than this
 max_kw   = 22                   # residential AC chargers only
 
 [candidates]
-street_spacing_m = 100
+street_spacing_m = 100          # one street candidate per grid cell of this size
+street_highways  = ["residential", "living_street", "unclassified"]
 kinds = ["street", "car_park", "retail", "civic"]
+car_park_min_m2       = 500     # mapped as an area: at least this size
+car_park_min_capacity = 20      # mapped as a point: at least this many spaces
 
 [optimise]
 n_sites = 100

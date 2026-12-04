@@ -90,7 +90,10 @@ class Chargers(BaseModel):
 
 class Candidates(BaseModel):
     street_spacing_m: float
+    street_highways: list[str] = ["residential", "living_street", "unclassified"]
     kinds: list[str]
+    car_park_min_m2: float = 500
+    car_park_min_capacity: int = 20
 
 
 class Optimise(BaseModel):

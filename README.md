@@ -36,6 +36,7 @@ Status: data ingest.
 | `evsite ingest` | Download sources and load `raw` and `ref` tables (steps: boundaries, census, dft, osm, ocm) |
 | `evsite ingest --only osm ocm` | Run selected steps; `--refresh` downloads again |
 | `evsite network` | Build the walking graph (`net.edges`, `net.nodes`), label components, snap OA centroids |
+| `evsite model` | Build `model.demand`, `model.chargers`, `model.candidates` (`--only demand supply candidates`) |
 | `evsite config` | Print resolved settings |
 
 ## Layout

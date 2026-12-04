@@ -7,7 +7,7 @@ import sys
 
 import psycopg
 
-from evsite import db, ingest, network, ons
+from evsite import db, ingest, model, network, ons
 from evsite.config import load_dotenv, load_settings
 from evsite.http import session
 
@@ -67,6 +67,22 @@ def cmd_network(args, settings) -> int:
     return 0
 
 
+def cmd_model(args, settings) -> int:
+    try:
+        summary = model.run(settings, args.only)
+    except psycopg.OperationalError as e:
+        print(f"cannot connect to PostgreSQL: {e}".strip(), file=sys.stderr)
+        return 1
+    except psycopg.errors.UndefinedTable as e:
+        print(f"missing input table; run ingest and network first: {e}".strip(), file=sys.stderr)
+        return 1
+    for step, rows in summary.items():
+        print(f"-- {step}")
+        for r in rows:
+            print("   " + ", ".join(f"{k}={v}" for k, v in r.items()))
+    return 0
+
+
 def cmd_ons(args, settings) -> int:
     o = settings.sources.ons
     items = ons.search_items(session(settings.sources.user_agent), o.portal, o.orgid, " ".join(args.words))
@@ -104,6 +120,12 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("network", help="build the walking graph from the OSM extract").set_defaults(
         func=cmd_network
     )
+
+    p_mo = sub.add_parser("model", help="build demand, existing chargers and candidate sites")
+    p_mo.add_argument(
+        "--only", nargs="+", choices=list(model.STEPS), help="run these steps only, in the given order"
+    )
+    p_mo.set_defaults(func=cmd_model)
 
     p_ons = sub.add_parser("ons", help="search ONS Open Geography layers by title words")
     p_ons.add_argument("words", nargs="+", help="search words")
