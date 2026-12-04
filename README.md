@@ -41,6 +41,7 @@ Status: data ingest.
 | `evsite optimise` | Choose new sites (maximal covering, PuLP + CBC) and a greedy baseline; `--minutes 3`, `--sites 50` for other runs. Writes `results.run`, `results.sites`, `results.oa_gain`, view `results.sites_map` |
 | `evsite curve` | Coverage at several site counts (default 100, 250, 500, 1000, 2000), optimiser vs greedy; `--sites 100 500`, `--minutes 3`. Writes `results.curve` |
 | `evsite maps` | Map tables for the latest optimiser run at the headline limit (`--run-id N` for another): `results.map_oa`, `map_sites`, `map_chargers`, `map_borough` |
+| `evsite export` | Website data in `data/web/`: ranked sites (greedy, 2,000 per limit; `--max-sites N`), `oa.pmtiles`, borough outlines, chargers, `summary.json`, atlas PDF copy if present. Uses the `access` and `optimise` results |
 | `evsite config` | Print resolved settings |
 
 ## QGIS project and borough atlas
@@ -50,6 +51,16 @@ Status: data ingest.
 3. Open the Python Console, Show Editor, open `qgis/build_project.py` and run it.
 
 It writes `qgis/london_ev_access.qgz` (passwords removed; QGIS asks for them on open) and `data/out/atlas_boroughs.pdf`, one A4 page per borough.
+
+## Website
+
+Static page in `web/`; data files in R2 under `evsite/` (URL set in `web/config.js`).
+
+1. `evsite export`
+2. `rclone copy data\web r2:eo-portfolio/evsite --header-upload "Cache-Control: public, max-age=86400" --progress` (rclone remote `r2`, in the `evsite` env)
+3. R2 CORS: allow the site origin and `http://localhost:8000`; expose `ETag`, `Content-Length`, `Content-Range`.
+4. Local check: `python -m http.server 8000` in `web/`, open http://localhost:8000. PMTiles needs HTTP range requests, which `http.server` lacks, so the local check reads data from R2.
+5. Cloudflare Pages: direct upload of `web/` to project `londonevaccess`.
 
 ## Layout
 

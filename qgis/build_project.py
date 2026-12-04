@@ -62,17 +62,18 @@ except NameError:  # console editor without __file__
     ROOT = Path(r"D:\Freelance\EV Charger Siting")
 PROJECT_PATH = ROOT / "qgis" / "london_ev_access.qgz"
 ATLAS_PATH = ROOT / "data" / "out" / "atlas_boroughs.pdf"
+BOROUGH_PDF_DIR = ROOT / "data" / "out" / "boroughs"  # borough_<code>.pdf, one page each
 
-# walk time classes: dark = close, light = far
+# walk time classes, green ramp matching the website: dark = close, light = far
 WALK = [
-    ("1 up to 3 min", "Up to 3 min", "#1d4e89"),
-    ("2 3 to 5 min", "3 to 5 min", "#5b8fc7"),
-    ("3 5 to 10 min", "5 to 10 min", "#c3d5ea"),
-    ("4 over 10 min", "Over 10 min", "#eef1f5"),
+    ("1 up to 3 min", "Up to 3 min", "#0b6e4f"),
+    ("2 3 to 5 min", "3 to 5 min", "#3fa274"),
+    ("3 5 to 10 min", "5 to 10 min", "#a8d8b9"),
+    ("4 over 10 min", "Over 10 min", "#eef4f0"),
 ]
-NEW = "#c2185b"
-INK = "#263238"
-MUTED = "#607d8b"
+NEW = "#1f5bff"
+INK = "#0f1f17"
+MUTED = "#566a5e"
 
 CREDITS = (
     "Contains OS data © Crown copyright and database right 2026; ONS Census 2021 and boundaries "
@@ -233,7 +234,7 @@ def style_sites(lyr: QgsVectorLayer) -> None:
 
 def style_boroughs(lyr: QgsVectorLayer) -> None:
     # fades boroughs other than the atlas page; outlines all
-    sym = fill("255,255,255,0", "#78909c", 0.25)
+    sym = fill("255,255,255,0", "#8fa398", 0.25)
     sym.symbolLayer(0).setDataDefinedProperty(
         enum("QgsSymbolLayer.Property.FillColor", "QgsSymbolLayer.PropertyFillColor"),
         QgsProperty.fromExpression(
@@ -274,7 +275,7 @@ def build_layout(project: QgsProject, boroughs, sites, legend_layers) -> QgsPrin
     m.setCrs(QgsCoordinateReferenceSystem(CRS))
     m.setExtent(boroughs.extent())
     m.setFrameEnabled(True)
-    m.setFrameStrokeColor(QColor("#cfd8dc"))
+    m.setFrameStrokeColor(QColor("#dfe8e2"))
     m.setAtlasDriven(True)
     m.setAtlasScalingMode(enum("QgsLayoutItemMap.AtlasScalingMode.Auto", "QgsLayoutItemMap.Auto"))
     m.setAtlasMargin(0.06)
@@ -320,7 +321,7 @@ def build_layout(project: QgsProject, boroughs, sites, legend_layers) -> QgsPrin
     table.setHeaderTextFormat(text_format(7.5, INK, bold=True))
     table.setContentTextFormat(text_format(7.5))
     table.setGridStrokeWidth(0.1)
-    table.setGridColor(QColor("#b0bec5"))
+    table.setGridColor(QColor("#c5d3ca"))
     table.setEmptyTableBehavior(
         enum(
             "QgsLayoutItemAttributeTable.EmptyTableMode.ShowMessage",
@@ -426,6 +427,11 @@ def build(export_pdf: bool = True) -> Path:
         res, err = QgsLayoutExporter.exportToPdf(layout.atlas(), str(ATLAS_PATH), settings)
         if res != enum("QgsLayoutExporter.ExportResult.Success", "QgsLayoutExporter.Success"):
             raise RuntimeError(f"atlas export failed: {err}")
+        # single-page files for the website: far smaller than the full atlas
+        BOROUGH_PDF_DIR.mkdir(parents=True, exist_ok=True)
+        res, err = QgsLayoutExporter.exportToPdfs(layout.atlas(), str(BOROUGH_PDF_DIR), settings)
+        if res != enum("QgsLayoutExporter.ExportResult.Success", "QgsLayoutExporter.Success"):
+            raise RuntimeError(f"borough PDF export failed: {err}")
     return PROJECT_PATH
 
 

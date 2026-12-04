@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>London EV charger access</title>
+<meta name="description" content="How many homes without a driveway in London can walk to a public EV charger, and where new chargers would reach the most homes.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <h1>London EV charger access</h1>
+  <p>How many homes without a driveway can walk to a public charger, and where new chargers would help most.</p>
+  <nav><a href="#about">About the data</a><a id="atlas-link" href="#" hidden>Borough maps (PDF)</a></nav>
+</header>
+<main>
+  <div class="map" id="map">
+    <div class="status" id="status">Loading map…</div>
+    <details class="legend" id="legend" open>
+      <summary>Key</summary>
+      <div class="lt">Walk to nearest public charger</div>
+      <div><span class="sw w1"></span>Up to 3 min</div>
+      <div><span class="sw w2"></span>3 to 5 min</div>
+      <div><span class="sw w3"></span>5 to 10 min</div>
+      <div><span class="sw w4"></span>Over 10 min</div>
+      <div><span class="sw nw"></span>Newly in reach</div>
+      <div><span class="dot"></span>New site (size = homes added)</div>
+      <div class="zoom"><span class="dot ex"></span>Existing charger (zoom in)</div>
+    </details>
+  </div>
+  <aside>
+    <div class="sticky">
+      <div class="ctl">
+        <span class="lab" id="walk-lab">Acceptable walk</span>
+        <div class="seg" id="seg" role="group" aria-labelledby="walk-lab"></div>
+      </div>
+      <div class="ctl">
+        <label for="n">New charging sites: <span id="nval">100</span></label>
+        <input id="n" type="range" min="0" max="100" value="50">
+        <div class="ticks"><span>0</span><span>100</span><span>500</span><span>2,000</span></div>
+      </div>
+      <div class="big">
+        <div><span>Within reach today</span><b id="before">–</b></div>
+        <div class="after"><span>With new sites</span><b id="after">–</b></div>
+      </div>
+      <div class="added" id="added"></div>
+    </div>
+    <section>
+      <h2>Each extra site adds less</h2>
+      <div class="fig"><svg id="curve" role="img" aria-label="Share of homes in reach against number of new sites"></svg></div>
+    </section>
+    <section>
+      <h2>By borough</h2>
+      <div class="scroll">
+        <table id="boroughs">
+          <thead><tr><th data-k="name">Borough</th><th class="n" data-k="before">Today</th><th class="n" data-k="after">After</th><th class="n" data-k="sites">Sites</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="foot">Select a column to sort, or a borough to zoom the map.</p>
+    </section>
+    <section id="about" class="about">
+      <h2>About the data</h2>
+      <p><b>Homes</b> are car-owning households living in flats or terraced houses, which rarely have off-street parking (Census 2021, 1.34 million in London).</p>
+      <p><b>Walk times</b> follow OpenStreetMap streets and paths at 4.8 km/h from each Output Area's population-weighted centre.</p>
+      <p><b>Existing chargers</b> are public AC and rapid sites from OpenStreetMap and Open Charge Map, merged where within 25 m.</p>
+      <p><b>New sites</b> are chosen from about 76,000 street, car park, supermarket and library locations. The slider adds them in order of homes reached. <span id="opt-note"></span></p>
+      <p class="foot">Contains OS data © Crown copyright and database right; ONS and Census 2021 data (OGL v3); DfT vehicle licensing statistics (OGL v3); © OpenStreetMap contributors (ODbL); Open Charge Map (CC BY 4.0). Basemap © OpenFreeMap, OpenMapTiles. <span id="built"></span></p>
+    </section>
+  </aside>
+</main>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
