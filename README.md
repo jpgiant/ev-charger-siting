@@ -40,7 +40,16 @@ Status: data ingest.
 | `evsite access` | Walk times OA to chargers and candidates (`model.oa_reach`), today's access (`results.oa_access`), candidate coverage (`model.coverage`) |
 | `evsite optimise` | Choose new sites (maximal covering, PuLP + CBC) and a greedy baseline; `--minutes 3`, `--sites 50` for other runs. Writes `results.run`, `results.sites`, `results.oa_gain`, view `results.sites_map` |
 | `evsite curve` | Coverage at several site counts (default 100, 250, 500, 1000, 2000), optimiser vs greedy; `--sites 100 500`, `--minutes 3`. Writes `results.curve` |
+| `evsite maps` | Map tables for the latest optimiser run at the headline limit (`--run-id N` for another): `results.map_oa`, `map_sites`, `map_chargers`, `map_borough` |
 | `evsite config` | Print resolved settings |
+
+## QGIS project and borough atlas
+
+1. `evsite maps` builds the map tables.
+2. In QGIS, add a PostgreSQL connection named `evsite` in the Browser (an authentication configuration keeps the password out of project files).
+3. Open the Python Console, Show Editor, open `qgis/build_project.py` and run it.
+
+It writes `qgis/london_ev_access.qgz` (passwords removed; QGIS asks for them on open) and `data/out/atlas_boroughs.pdf`, one A4 page per borough.
 
 ## Layout
 

@@ -7,7 +7,7 @@ import sys
 
 import psycopg
 
-from evsite import access, db, ingest, model, network, ons, optimise
+from evsite import access, db, ingest, maps, model, network, ons, optimise
 from evsite.config import load_dotenv, load_settings
 from evsite.http import session
 
@@ -147,6 +147,22 @@ def cmd_curve(args, settings) -> int:
     return 0
 
 
+def cmd_maps(args, settings) -> int:
+    try:
+        out = maps.run(settings, args.run_id)
+    except psycopg.OperationalError as e:
+        print(f"cannot connect to PostgreSQL: {e}".strip(), file=sys.stderr)
+        return 1
+    except RuntimeError as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(
+        f"run {out['run_id']}: {out['oas']:,} OAs, {out['sites']} sites, "
+        f"{out['chargers']:,} chargers, {out['boroughs']} boroughs -> results.map_*"
+    )
+    return 0
+
+
 def cmd_ons(args, settings) -> int:
     o = settings.sources.ons
     items = ons.search_items(
@@ -217,6 +233,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_cu.add_argument("--minutes", type=int, help="walk limit; default from settings")
     p_cu.set_defaults(func=cmd_curve)
+
+    p_ma = sub.add_parser("maps", help="build map tables (results.map_*) for QGIS and the web")
+    p_ma.add_argument("--run-id", type=int, help="run to map; default latest optimiser run")
+    p_ma.set_defaults(func=cmd_maps)
 
     p_ons = sub.add_parser("ons", help="search ONS Open Geography layers by title words")
     p_ons.add_argument("words", nargs="+", help="search words")
