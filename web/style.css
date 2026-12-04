@@ -27,6 +27,10 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 370px; height: calc(
 .status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mute); z-index: 1; pointer-events: none; }
 .status:empty { display: none; }
 
+.focus { position: absolute; top: 12px; left: 12px; z-index: 2; display: flex; align-items: center; gap: 10px; font: 600 14px Inter, system-ui, sans-serif; color: #fff; background: #0f1f17; border: 0; border-radius: 8px; padding: 8px 12px; min-height: 40px; cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / .2); }
+.focus[hidden] { display: none; }
+.focus span[aria-hidden] { font-size: 18px; line-height: 1; opacity: .8; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .legend { position: absolute; left: 12px; bottom: 28px; z-index: 2; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
 .legend div { display: flex; align-items: center; gap: 8px; line-height: 1.7; }
 .legend .lt { font-weight: 600; }
@@ -46,7 +50,11 @@ aside { border-left: 1px solid var(--line); padding: 16px 18px; overflow-y: auto
 .seg button[aria-pressed=true] { background: var(--w1); color: #fff; font-weight: 600; }
 .seg button:focus-visible, input:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
 input[type=range] { width: 100%; accent-color: var(--new); height: 32px; margin: 0; }
-.ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--mute); }
+.ticks { position: relative; height: 18px; font-size: 12px; color: var(--mute); }
+/* --p = slider position 0..1; 8px = half the thumb width */
+.ticks span { position: absolute; left: calc(8px + (100% - 16px) * var(--p)); transform: translateX(-50%); white-space: nowrap; }
+.ticks span:first-child { transform: none; left: 0; }
+.ticks span:last-child { transform: none; left: auto; right: 0; }
 .big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .big div { background: var(--panel); border-radius: 8px; padding: 10px 12px; }
 .big b { display: block; font: 600 30px/1.1 "Space Grotesk", sans-serif; letter-spacing: -.02em; white-space: nowrap; }
@@ -65,6 +73,7 @@ th[aria-sort]::after { content: " ↓"; color: var(--mute); }
 th[aria-sort=ascending]::after { content: " ↑"; }
 tbody tr { cursor: pointer; }
 tbody tr:hover { background: var(--panel); }
+tbody tr.sel { background: var(--panel); box-shadow: inset 3px 0 0 var(--w1); font-weight: 600; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .foot { font-size: 12px; color: var(--mute); margin: 6px 0 0; }
 .about p { margin: 0 0 8px; font-size: 14px; }

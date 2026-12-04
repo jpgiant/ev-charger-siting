@@ -215,7 +215,7 @@ def style_sites(lyr: QgsVectorLayer) -> None:
         enum("QgsSymbolLayer.Property.FillColor", "QgsSymbolLayer.PropertyFillColor"),
         QgsProperty.fromExpression(
             "if(@atlas_featureid is null or \"borough_code\" = attribute(@atlas_feature, 'code'), "
-            "'194,24,91,255', '194,24,91,70')"
+            "'31,91,255,255', '31,91,255,70')"
         ),
     )
     lyr.renderer().setSymbol(sym)
@@ -429,7 +429,9 @@ def build(export_pdf: bool = True) -> Path:
             raise RuntimeError(f"atlas export failed: {err}")
         # single-page files for the website: far smaller than the full atlas
         BOROUGH_PDF_DIR.mkdir(parents=True, exist_ok=True)
-        res, err = QgsLayoutExporter.exportToPdfs(layout.atlas(), str(BOROUGH_PDF_DIR), settings)
+        res, err = QgsLayoutExporter.exportToPdfs(
+            layout.atlas(), str(BOROUGH_PDF_DIR / "borough.pdf"), settings
+        )  # files go in the folder of this path, named by the atlas filename expression
         if res != enum("QgsLayoutExporter.ExportResult.Success", "QgsLayoutExporter.Success"):
             raise RuntimeError(f"borough PDF export failed: {err}")
     return PROJECT_PATH

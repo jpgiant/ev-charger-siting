@@ -22,7 +22,7 @@ MAX_SITES = 2000
 OAS = """
 SELECT o.oa21cd, o.lad_code AS borough,
        round(a.demand::numeric, 1)::float8 AS demand,
-       round((a.nearest_s / 60)::numeric, 1)::float8 AS walk_min,
+       ceil(a.nearest_s / 6) / 10 AS walk_min,  -- rounded up: 5.0 means within 300 s
        ST_Transform(ST_SimplifyPreserveTopology(o.geom, 3), 4326) AS geom
 FROM ref.oa o
 JOIN results.oa_access a USING (oa21cd)
@@ -141,15 +141,15 @@ def run(st: Settings, max_sites: int = MAX_SITES) -> dict:
         ]
     sizes["sites.json"] = write_json("sites.json", {str(m): v for m, v in sites.items()})
 
-    # OA polygons -> PMTiles; first-reach rank per limit as attributes r3, r5, r10
+    # OA polygons -> PMTiles; first-reach ranks stay in oas.json, matched by row number i
     oas = gpd.read_postgis(OAS, eng, geom_col="geom", crs=4326)
     for m in limits:
         oas[f"r{m}"] = oas["oa21cd"].map(ranks[m]).astype("Int32")
     tiles = OUT / "oa.pmtiles"
     tiles.unlink(missing_ok=True)
     # tiles carry only what the page reads; zoom 13 is overzoomed beyond that
-    tile_cols = ["demand", "walk_min"] + [f"r{m}" for m in limits] + ["geom"]
-    small = oas[tile_cols].copy()
+    small = oas[["demand", "walk_min", "geom"]].copy()
+    small.insert(0, "i", pd.array(range(1, len(oas) + 1), dtype="Int32"))  # 1-based row in oas.json
     small["demand"] = small["demand"].round().astype("Int32")
     small.to_file(
         tiles,

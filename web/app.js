@@ -6,11 +6,17 @@
   const fmt = (x) => Math.round(x).toLocaleString("en-GB");
   const $ = (id) => document.getElementById(id);
 
-  const state = { m: 5, n: 100, sort: { k: "sites", dir: -1 } };
+  const state = { m: 5, n: 100, sort: { k: "sites", dir: -1 }, focus: null };
   let S, SITES, OAS, map, firstLabel, ready = false;
 
   // slider position -> number of sites; linear to 100, then log steps to 2,000
   const toSites = (v) => (v <= 50 ? Math.round(v * 2) : Math.round((100 * Math.pow(20, (v - 50) / 50)) / 10) * 10);
+  const toSlider = (n) => (n <= 100 ? n / 2 : 50 + (50 * Math.log(n / 100)) / Math.log(20));
+
+  // scale labels placed where the slider actually gives that number
+  $("ticks").innerHTML = [0, 50, 100, 500, 2000]
+    .map((n) => `<span style="--p:${toSlider(n) / 100}">${n.toLocaleString("en-GB")}</span>`)
+    .join("");
 
   // cumulative homes added for the first n sites at a limit
   const cum = {};
@@ -95,7 +101,8 @@
     await new Promise((ok) => map.once("load", ok));
     // own layers go under the basemap's first label layer
     firstLabel = (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id;
-    map.addSource("oa", { type: "vector", url: `pmtiles://${DATA}oa.pmtiles` });
+    // i = 1-based row in oas.json; used as feature id for the "new" state
+    map.addSource("oa", { type: "vector", url: `pmtiles://${DATA}oa.pmtiles`, promoteId: "i" });
     map.addLayer({ id: "oa-fill", type: "fill", source: "oa", "source-layer": "oa", paint: { "fill-color": oaColour(), "fill-opacity": 0.85 } }, firstLabel);
     map.addLayer({ id: "oa-line", type: "line", source: "oa", "source-layer": "oa", minzoom: 13, paint: { "line-color": "#ffffff", "line-width": 0.4, "line-opacity": 0.6 } }, firstLabel);
   }
@@ -113,22 +120,32 @@
     map.addSource("sites", { type: "geojson", data: sitesGeoJSON() });
     map.addLayer({
       id: "sites", type: "circle", source: "sites",
-      filter: ["<=", ["get", "rank"], state.n],
+      // shown/hidden through feature state, so the slider never re-parses the source
       paint: {
         "circle-color": COL.site,
+        "circle-opacity": ["case", ["boolean", ["feature-state", "on"], false], 1, 0],
         "circle-stroke-color": "#ffffff",
+        "circle-stroke-opacity": ["case", ["boolean", ["feature-state", "on"], false], 1, 0],
         "circle-stroke-width": 1.5,
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, ["+", 2.5, ["*", 0.12, ["sqrt", ["get", "added"]]]], 14, ["+", 5, ["*", 0.3, ["sqrt", ["get", "added"]]]]],
       },
     });
 
+    // borough focus: white veil outside the chosen borough, thick outline around it
+    map.addLayer({ id: "focus-veil", type: "fill", source: "boroughs", filter: ["==", ["get", "code"], ""], paint: { "fill-color": "#ffffff", "fill-opacity": 0.65 } });
+    map.addLayer({ id: "focus-line", type: "line", source: "boroughs", filter: ["==", ["get", "code"], ""], paint: { "line-color": "#0f1f17", "line-width": 3 } });
+
+    const shown = (fs) => fs.filter((f) => f.properties.rank <= state.n);
     map.on("click", "sites", (e) => {
-      const p = e.features[0].properties;
+      const f = shown(e.features)[0];
+      if (!f) return;
+      const p = f.properties;
       popup(e.lngLat, `<b>New site #${p.rank}</b><br>${esc(p.name)} (${esc(p.kind.replace("_", " "))})<br>${esc(p.borough)}<br>+${fmt(p.added)} homes in reach`);
     });
     map.on("click", "oa-fill", (e) => {
-      if (map.queryRenderedFeatures(e.point, { layers: ["sites"] }).length) return;
-      const p = e.features[0].properties, r = p[`r${state.m}`];
+      if (shown(map.queryRenderedFeatures(e.point, { layers: ["sites"] })).length) return;
+      const p = e.features[0].properties, o = OAS && OAS.rows[p.i - 1];
+      const r = o ? o[3 + S.limits.indexOf(state.m)] : null;
       const t = p.walk_min == null ? "over 10 min" : `${p.walk_min} min`;
       const extra = r != null && r <= state.n ? `<br>In reach after new site #${r}` : "";
       popup(e.lngLat, `<b>Walk to nearest charger: ${t}</b><br>${fmt(p.demand)} homes without a driveway${extra}`);
@@ -139,7 +156,19 @@
     }
     ready = true;
     $("status").textContent = "";
+    if (state.focus) focus(state.focus);
     paintMap();
+  }
+
+  // highlight one borough (code) or clear with null
+  function focus(code) {
+    state.focus = code;
+    $("focus-clear").hidden = !code;
+    $("focus-name").textContent = code ? S.boroughs.find((b) => b.code === code).name : "";
+    for (const tr of $("boroughs").tBodies[0].rows) tr.classList.toggle("sel", tr.dataset.code === code);
+    if (!ready) return;
+    map.setFilter("focus-veil", code ? ["!=", ["get", "code"], code] : ["==", ["get", "code"], ""]);
+    map.setFilter("focus-line", ["==", ["get", "code"], code || ""]);
   }
 
   function popup(lngLat, html) {
@@ -149,11 +178,24 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
 
-  // newly reached OAs in blue, others by walk time today
+  // fixed expression: newly reached OAs (feature state) in blue, others by walk time today
   function oaColour() {
-    const r = ["coalesce", ["get", `r${state.m}`], 1e9];
     const t = ["coalesce", ["get", "walk_min"], 99];
-    return ["case", ["<=", r, state.n], COL.nw, ["step", t, COL.w1, 3.05, COL.w2, 5.05, COL.w3, 10.05, COL.w4]];
+    return ["case", ["boolean", ["feature-state", "new"], false], COL.nw, ["step", t, COL.w1, 3.05, COL.w2, 5.05, COL.w3, 10.05, COL.w4]];
+  }
+
+  // set the "new" state only on OAs whose status changed since the last call
+  let isNew;
+  function markNew() {
+    const rows = OAS.rows, li = S.limits.indexOf(state.m);
+    if (!isNew) isNew = new Uint8Array(rows.length);
+    for (let k = 0; k < rows.length; k++) {
+      const r = rows[k][3 + li], want = r != null && r <= state.n ? 1 : 0;
+      if (want !== isNew[k]) {
+        map.setFeatureState({ source: "oa", sourceLayer: "oa", id: k + 1 }, { new: !!want });
+        isNew[k] = want;
+      }
+    }
   }
 
   function sitesGeoJSON() {
@@ -162,6 +204,7 @@
       type: "FeatureCollection",
       features: SITES[state.m].map(([x, y, added, name, kind, b], i) => ({
         type: "Feature",
+        id: i + 1,
         properties: { rank: i + 1, added, name, kind, borough: names[b] || "" },
         geometry: { type: "Point", coordinates: [x, y] },
       })),
@@ -169,13 +212,31 @@
   }
 
   function setSites() {
-    if (ready) map.getSource("sites").setData(sitesGeoJSON());
+    if (!ready) return;
+    map.getSource("sites").setData(sitesGeoJSON());
+    map.removeFeatureState({ source: "sites" });
+    sitesOn = 0;
   }
 
+  // switch the "on" state only for ranks between the old and new slider value
+  let sitesOn = 0;
+  function markSites() {
+    const n = Math.min(state.n, SITES[state.m].length);
+    for (let k = Math.min(n, sitesOn) + 1; k <= Math.max(n, sitesOn); k++) {
+      map.setFeatureState({ source: "sites", id: k }, { on: k <= n });
+    }
+    sitesOn = n;
+  }
+
+  // map changes at most once per frame, with the latest slider value
+  let frame = 0;
   function paintMap() {
-    if (!ready) return;
-    map.setPaintProperty("oa-fill", "fill-color", oaColour());
-    map.setFilter("sites", ["<=", ["get", "rank"], state.n]);
+    if (!ready || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      markNew();
+      markSites();
+    });
   }
 
   function update() {
@@ -236,7 +297,7 @@
     const { k, dir } = state.sort;
     const rows = boroughRows().sort((a, b) => (k === "name" ? a.name.localeCompare(b.name) : a[k] - b[k]) * dir || a.name.localeCompare(b.name));
     $("boroughs").tBodies[0].innerHTML = rows
-      .map((R, i) => `<tr data-i="${i}"><td>${esc(R.name)}</td><td class="n">${R.before.toFixed(1)}%</td><td class="n">${R.after.toFixed(1)}%</td><td class="n">${R.sites}</td>${S.borough_pdfs ? `<td><a href="${DATA}boroughs/borough_${R.code}.pdf" target="_blank" rel="noopener">PDF</a></td>` : ""}</tr>`)
+      .map((R, i) => `<tr data-i="${i}" data-code="${R.code}"${R.code === state.focus ? ' class="sel"' : ""}><td>${esc(R.name)}</td><td class="n">${R.before.toFixed(1)}%</td><td class="n">${R.after.toFixed(1)}%</td><td class="n">${R.sites}</td>${S.borough_pdfs ? `<td><a href="${DATA}boroughs/borough_${R.code}.pdf" target="_blank" rel="noopener">PDF</a></td>` : ""}</tr>`)
       .join("");
     drawTable.rows = rows;
     for (const th of $("boroughs").tHead.rows[0].cells) {
@@ -254,10 +315,18 @@
   $("boroughs").tBodies[0].addEventListener("click", (e) => {
     const tr = e.target.closest("tr");
     if (!tr || !map || e.target.closest("a")) return;
-    const [x0, y0, x1, y1] = drawTable.rows[Number(tr.dataset.i)].bbox;
+    const R = drawTable.rows[Number(tr.dataset.i)];
+    if (R.code === state.focus) return focus(null);
+    focus(R.code);
+    const [x0, y0, x1, y1] = R.bbox;
     map.fitBounds([[x0, y0], [x1, y1]], { padding: 30 });
     if (innerWidth <= 900) $("map").scrollIntoView({ behavior: "smooth" });
   });
+  $("focus-clear").addEventListener("click", () => {
+    focus(null);
+    map.fitBounds([[-0.52, 51.28], [0.34, 51.70]], { padding: 20 });
+  });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && state.focus) $("focus-clear").click(); });
   $("n").addEventListener("input", update);
   if (innerWidth <= 900) $("legend").open = false;
   new ResizeObserver(() => S && drawCurve()).observe($("curve"));

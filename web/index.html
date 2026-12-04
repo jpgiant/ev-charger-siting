@@ -21,6 +21,7 @@
 <main>
   <div class="map" id="map">
     <div class="status" id="status">Loading map…</div>
+    <button class="focus" id="focus-clear" type="button" hidden><span id="focus-name"></span><span aria-hidden="true">×</span><span class="vh">Show all of London</span></button>
     <details class="legend" id="legend" open>
       <summary>Key</summary>
       <div class="lt">Walk to nearest public charger</div>
@@ -42,7 +43,7 @@
       <div class="ctl">
         <label for="n">New charging sites: <span id="nval">100</span></label>
         <input id="n" type="range" min="0" max="100" value="50">
-        <div class="ticks"><span>0</span><span>100</span><span>500</span><span>2,000</span></div>
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
       </div>
       <div class="big">
         <div><span>Within reach today</span><b id="before">–</b></div>
@@ -62,13 +63,13 @@
           <tbody></tbody>
         </table>
       </div>
-      <p class="foot">Select a column to sort, or a borough to zoom the map.</p>
+      <p class="foot">Select a column to sort, or a borough to highlight it on the map. Select it again to clear.</p>
     </section>
     <section id="about" class="about">
       <h2>About the data</h2>
       <p><b>Homes</b> are car-owning households living in flats or terraced houses, which rarely have off-street parking (Census 2021, 1.34 million in London).</p>
       <p><b>Walk times</b> follow OpenStreetMap streets and paths at 4.8 km/h from each Output Area's population-weighted centre.</p>
-      <p><b>Existing chargers</b> are public AC and rapid sites from OpenStreetMap and Open Charge Map, merged where within 25 m.</p>
+      <p><b>Existing chargers</b> are public sites from OpenStreetMap and Open Charge Map, merged where within 25 m. Walk times count AC chargers (up to 22 kW), the kind used for longer charging near home; rapid chargers are shown on the map but not counted.</p>
       <p><b>New sites</b> are chosen from about 76,000 street, car park, supermarket and library locations. The slider adds them in order of homes reached. <span id="opt-note"></span></p>
       <p class="foot">Contains OS data © Crown copyright and database right; ONS and Census 2021 data (OGL v3); DfT vehicle licensing statistics (OGL v3); © OpenStreetMap contributors (ODbL); Open Charge Map (CC BY 4.0). Basemap © OpenFreeMap, OpenMapTiles. <span id="built"></span></p>
     </section>
